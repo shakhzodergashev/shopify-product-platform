@@ -1,0 +1,19 @@
+# Private files (not for GitHub)
+technical-task-shakhzod.docx
+CLAUDE.md
+.claude/
+
+# Dependencies (huge folders, rebuilt with npm install)
+node_modules/
+
+# Secrets (passwords, database URLs)
+.env
+
+# Build output
+dist/
+build/
+
+# Editor / OS junk
+.vscode/
+.DS_Store
+Thumbs.db
