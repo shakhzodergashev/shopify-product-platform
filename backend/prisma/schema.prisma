@@ -11,3 +11,131 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ---------- Enums ----------
+
+enum StoreStatus {
+  PENDING // added, never imported
+  IMPORTING // an import is running now
+  COMPLETED // last import succeeded
+  FAILED // last import failed (see Store.lastError)
+}
+
+enum ImportStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+// ---------- Tables ----------
+
+model Store {
+  id            Int         @id @default(autoincrement())
+  domain        String      @unique // normalized, e.g. "allbirds.com"
+  name          String
+  currency      String?
+  country       String?
+  status        StoreStatus @default(PENDING)
+  lastError     String? // clear message for the user when an import fails
+  lastImportAt  DateTime?
+  productsCount Int         @default(0)
+  createdAt     DateTime    @default(now())
+
+  importRuns ImportRun[]
+  products   Product[]
+  variants   Variant[]
+}
+
+// One row per import attempt (the import log).
+model ImportRun {
+  id            Int          @id @default(autoincrement())
+  storeId       Int
+  status        ImportStatus @default(RUNNING)
+  startedAt     DateTime     @default(now())
+  finishedAt    DateTime?
+  pagesCount    Int          @default(0)
+  productsCount Int          @default(0)
+  variantsCount Int          @default(0)
+  error         String?
+
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@index([storeId, startedAt])
+}
+
+model Product {
+  id                Int       @id @default(autoincrement())
+  storeId           Int
+  shopifyId         String // Shopify IDs are too big for Int; we never do math with them
+  title             String
+  handle            String
+  vendor            String?
+  productType       String?
+  description       String? // HTML from Shopify (body_html)
+  tags              String[]  @default([])
+  minPrice          Decimal?  @db.Decimal(10, 2) // lowest variant price, set during import
+  available         Boolean   @default(false) // true if ANY variant is available
+  lastPriceChangeAt DateTime? // last REAL price change (not the starting record)
+  shopifyCreatedAt  DateTime?
+  shopifyUpdatedAt  DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  store    Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  images   ProductImage[]
+  variants Variant[]
+
+  // No duplicates inside one store. Also works as an index on storeId (it is the first column).
+  @@unique([storeId, shopifyId])
+  @@index([minPrice])
+  @@index([title])
+  @@index([available])
+  @@index([lastPriceChangeAt])
+}
+
+model ProductImage {
+  id        Int    @id @default(autoincrement())
+  productId Int
+  src       String
+  position  Int
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model Variant {
+  id             Int      @id @default(autoincrement())
+  productId      Int
+  storeId        Int // copied from the product so the unique key below can use it
+  shopifyId      String
+  title          String
+  sku            String?
+  price          Decimal  @db.Decimal(10, 2) // exact money, never Float
+  compareAtPrice Decimal? @db.Decimal(10, 2)
+  available      Boolean  @default(false)
+  options        Json // e.g. { "Size": "8", "Color": "Black" }
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  product      Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  store        Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  priceHistory PriceHistory[]
+
+  @@unique([storeId, shopifyId])
+  @@index([productId])
+}
+
+// Append-only: the import only ever INSERTS here. Never update or delete.
+model PriceHistory {
+  id        Int      @id @default(autoincrement())
+  variantId Int
+  oldPrice  Decimal? @db.Decimal(10, 2) // null on the first import (starting record)
+  newPrice  Decimal  @db.Decimal(10, 2)
+  changedAt DateTime @default(now())
+
+  variant Variant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  // Fast lookup of "the latest price for this variant".
+  @@index([variantId, changedAt])
+}

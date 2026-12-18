@@ -61,7 +61,7 @@ Variant 1 ─── N PriceHistory   (append-only)
 | title, handle | String | |
 | vendor?, productType?, description? | String | |
 | tags | String[] | |
-| minPrice | Decimal(10,2) | lowest variant price, decision ③ |
+| minPrice | Decimal(10,2)? | lowest variant price, decision ③. Nullable in case a product has no variants |
 | available | Boolean | true if any variant is available |
 | lastPriceChangeAt | DateTime? | decision ④ |
 | shopifyCreatedAt, shopifyUpdatedAt | DateTime? | |
@@ -100,7 +100,7 @@ id, productId, src, position
 5. **`storeId` in the unique keys.** "Unique within one store." This is what makes upsert work.
 6. **Deleting a store cascades** to products, variants, images, history and import runs. "Never delete history" applies to the import, which never edits or deletes history rows. Removing a whole store is a separate user action.
 7. **Indexes.**
-   - Product: `storeId`, `minPrice`, `title`, `available`, `lastPriceChangeAt`
+   - Product: `minPrice`, `title`, `available`, `lastPriceChangeAt`. No separate `storeId` index: the unique key `(storeId, shopifyId)` already starts with `storeId`, so PostgreSQL can use it for store filters
    - PriceHistory: `(variantId, changedAt)`
    - Title search uses `ILIKE '%text%'`, which a normal index cannot speed up. A trigram (`pg_trgm`) index would. We add it only if there is time.
 
