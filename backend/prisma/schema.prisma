@@ -1,0 +1,13 @@
+// Prisma schema: the single source of truth for our database tables.
+// Design and reasons: docs/DATABASE_DESIGN.md
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
