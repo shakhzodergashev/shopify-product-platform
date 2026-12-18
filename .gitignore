@@ -2,6 +2,8 @@
 technical-task-shakhzod.docx
 CLAUDE.md
 .claude/
+AGENTS.md
+.agents/
 
 # Dependencies (huge folders, rebuilt with npm install)
 node_modules/
@@ -12,6 +14,7 @@ node_modules/
 # Build output
 dist/
 build/
+*.tsbuildinfo
 
 # Editor / OS junk
 .vscode/

@@ -1,6 +1,6 @@
 # Database Design
 
-**Status: proposal, waiting for approval.** No Prisma code yet.
+**Status: approved (2026-12-18).**
 
 Based on real data from `https://www.allbirds.com/products.json` and `/meta.json` (checked 2026-12-18).
 
