@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller.js';
+import { PricesModule } from './prices/prices.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
+import { ProductsModule } from './products/products.module.js';
 import { ImportModule } from './import/import.module.js';
 import { StoresModule } from './stores/stores.module.js';
 
@@ -12,6 +14,8 @@ import { StoresModule } from './stores/stores.module.js';
     PrismaModule,
     StoresModule,
     ImportModule,
+    ProductsModule,
+    PricesModule,
   ],
   controllers: [AppController],
 })
