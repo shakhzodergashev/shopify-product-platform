@@ -17,8 +17,8 @@ Two-day plan, adapted from the project blueprint. One feature at a time: explain
 
 | # | Step | Status |
 |---|---|---|
-| 0 | Requirements checklist + database design | In progress |
-| 1 | Project setup: NestJS, Prisma, first migration, validation, error filter | To do |
+| 0 | Requirements checklist + database design | Done |
+| 1 | Project setup: NestJS, Prisma, first migration, validation, error filter | Done |
 | 2 | Stores module: add (normalize domain, verify, metadata, no duplicates), list, delete | To do |
 | 3 | Shopify client: timeouts, 401/403/404/429/HTML errors, retry with backoff | To do |
 | 4 | Normalizer: Shopify JSON → internal model (one place) + unit tests | To do |
