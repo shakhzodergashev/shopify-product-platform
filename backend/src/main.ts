@@ -6,6 +6,13 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
+  // Let the frontend (another origin, e.g. http://localhost:5173) call this API.
+  app.enableCors({
+    origin: (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+      .split(',')
+      .map((origin) => origin.trim()),
+  });
+
   // Check every request body / query against its DTO class.
   app.useGlobalPipes(
     new ValidationPipe({
