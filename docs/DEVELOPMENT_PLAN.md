@@ -25,7 +25,7 @@ Two-day plan, adapted from the project blueprint. One feature at a time: explain
 | 5 | Import module: all pages, delay, batched upserts in transactions, ImportRun, store status | Done |
 | 6 | Price tracking: append-only history, write only on change + tests | Done |
 | 7 | Products API: search, filters, sorting, pagination + total; detail; price history | Done |
-| 8 | Dashboard endpoint | To do |
+| 8 | Dashboard endpoint | Done |
 | 9 | Frontend: stores, catalog (state in URL), product detail, dashboard | To do |
 | 10 | Docker Compose, `.env.example`, README with architecture and screenshots | To do |
 
