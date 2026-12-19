@@ -103,7 +103,7 @@ export class ShopifyClient {
             response.headers.get('retry-after'),
           );
           this.logger.warn(
-            `${url} -> ${status}, retry ${attempt + 1} in ${waitMs}ms`,
+            `${url} -> ${status} (Retry-After: ${response.headers.get('retry-after') ?? 'none'}), retry ${attempt + 1} in ${waitMs}ms`,
           );
           await this.sleep(waitMs);
           continue;
@@ -133,7 +133,8 @@ export class ShopifyClient {
   private retryDelayMs(attempt: number, retryAfter: string | null): number {
     const seconds = Number(retryAfter);
     if (retryAfter && Number.isFinite(seconds) && seconds >= 0) {
-      return Math.min(seconds * 1000, 30_000); // never wait more than 30s
+      // Wait as long as the store asks (it knows its own limits), up to 2 minutes.
+      return Math.min(seconds * 1000, 120_000);
     }
     return 1000 * 2 ** attempt;
   }

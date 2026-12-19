@@ -35,7 +35,8 @@ export class ImportService implements OnModuleInit {
     private readonly stores: StoresService,
     config: ConfigService,
   ) {
-    this.pageDelayMs = Number(config.get('SHOPIFY_PAGE_DELAY_MS') ?? 500);
+    // 2s between pages: real stores rate-limit (429) fast requests after 1-2 pages.
+    this.pageDelayMs = Number(config.get('SHOPIFY_PAGE_DELAY_MS') ?? 2000);
   }
 
   // If the server stopped in the middle of an import, those runs can never finish.
@@ -166,6 +167,16 @@ export class ImportService implements OnModuleInit {
           : `Unexpected error during import: ${(error as Error).message}`;
       this.logger.error(`${domain}: import failed: ${message}`);
 
+      // Pages saved before the error stay in the database (each page is its own
+      // transaction), so the store's count must show them too.
+      const productsCount = await this.prisma.product
+        .count({ where: { storeId } })
+        .catch(() => 0);
+      const storeMessage =
+        seen.size > 0
+          ? `${message} ${seen.size} products from ${pagesCount} page(s) were saved before the error.`
+          : message;
+
       const now = new Date();
       await this.prisma
         .$transaction([
@@ -184,8 +195,9 @@ export class ImportService implements OnModuleInit {
             where: { id: storeId },
             data: {
               status: StoreStatus.FAILED,
-              lastError: message,
+              lastError: storeMessage,
               lastImportAt: now,
+              productsCount,
             },
           }),
         ])

@@ -31,9 +31,12 @@ const product = (id: number, prices: [number, string][]): ShopifyProduct => ({
 // Fake Shopify: each domain has a list of pages; an empty page ends the catalog.
 let catalogs: Record<string, ShopifyProduct[][]> = {};
 let failures: Record<string, ShopifyError> = {};
+let failFromPage: Record<string, number> = {}; // fail only from this page on
 const fakeShopify = {
   fetchProductsPage: (domain: string, page: number) => {
-    if (failures[domain]) return Promise.reject(failures[domain]);
+    if (failures[domain] && page >= (failFromPage[domain] ?? 1)) {
+      return Promise.reject(failures[domain]);
+    }
     return Promise.resolve(catalogs[domain]?.[page - 1] ?? []);
   },
 };
@@ -59,6 +62,7 @@ describe('Import (integration)', () => {
   beforeEach(async () => {
     catalogs = {};
     failures = {};
+    failFromPage = {};
     await prisma.store.deleteMany({ where: { domain: { in: domains } } });
   });
 
@@ -206,6 +210,29 @@ describe('Import (integration)', () => {
     // A third import with no changes writes nothing.
     await importAndWait(store.id);
     expect(await historyOf(store.id)).toHaveLength(4);
+  });
+
+  it('429 on page 2: keeps page 1, counts it, and explains it', async () => {
+    const store = await createStore(domains[0]);
+    catalogs[domains[0]] = [
+      [product(1, [[11, '5.00']]), product(2, [[21, '6.00']])],
+    ];
+    failures[domains[0]] = new ShopifyError('RATE_LIMITED', 429);
+    failFromPage[domains[0]] = 2;
+
+    const run = await importAndWait(store.id);
+
+    expect(run).toMatchObject({
+      status: 'FAILED',
+      pagesCount: 1,
+      productsCount: 2,
+    });
+    const saved = await prisma.store.findUniqueOrThrow({
+      where: { id: store.id },
+    });
+    expect(saved.status).toBe(StoreStatus.FAILED);
+    expect(saved.productsCount).toBe(2); // page 1 is in the database
+    expect(saved.lastError).toContain('2 products from 1 page(s) were saved');
   });
 
   it('one failing store does not affect another', async () => {
