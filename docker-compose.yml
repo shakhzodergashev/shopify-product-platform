@@ -1,0 +1,57 @@
+# Starts the whole app with one command:  docker compose up --build
+#   Frontend: http://localhost:8080
+#   Backend:  http://localhost:3000
+#
+# Every ${NAME:-default} can be changed in a root .env file (see .env.example).
+# Without a .env file the defaults below are used, so it works out of the box.
+
+services:
+  # PostgreSQL. Its port is NOT published, so it never clashes with a
+  # PostgreSQL already installed on your computer. Only the backend talks to it.
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-shopify_platform}
+    volumes:
+      # Keeps the data when containers are stopped or rebuilt.
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-shopify_platform}']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      # "db" is the service name above: inside Docker, containers find each other by name.
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-shopify_platform}?schema=public
+      PORT: 3000
+      CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-8080}
+      SHOPIFY_TIMEOUT_MS: ${SHOPIFY_TIMEOUT_MS:-15000}
+      SHOPIFY_MAX_RETRIES: ${SHOPIFY_MAX_RETRIES:-3}
+      SHOPIFY_PAGE_DELAY_MS: ${SHOPIFY_PAGE_DELAY_MS:-2000}
+    ports:
+      - '${BACKEND_PORT:-3000}:3000'
+    depends_on:
+      db:
+        condition: service_healthy # wait until PostgreSQL accepts connections
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # The React code runs in the user's browser, not inside Docker,
+        # so it must call the backend on the port published on the computer.
+        VITE_API_URL: http://localhost:${BACKEND_PORT:-3000}
+    ports:
+      - '${FRONTEND_PORT:-8080}:80'
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  db-data:

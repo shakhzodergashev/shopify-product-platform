@@ -78,9 +78,27 @@ Only public data is used (`/products.json` and `/meta.json`). No API keys, OAuth
 
 ## Quick start
 
-### Option A: Docker
+### Option A: Docker (recommended)
 
-> Docker Compose setup: being finalized (see the commit history).
+**You need:** Docker Desktop (or Docker Engine with Compose v2).
+
+```bash
+docker compose up --build
+```
+
+That one command starts 3 containers:
+
+| Container | What it does | Address |
+|---|---|---|
+| `db` | PostgreSQL 18. Data is kept in a Docker volume. | not published (no clash with a local PostgreSQL) |
+| `backend` | Runs `prisma migrate deploy`, then starts the API | http://localhost:3000 |
+| `frontend` | The built React app, served by nginx | http://localhost:8080 |
+
+Then open http://localhost:8080 → **Stores** → add `allbirds.com`, `colourpop.com` or `tentree.com` → **Import**.
+
+No `.env` file is needed: every setting has a default. To change ports or the database password, copy the root `.env.example` to `.env` and edit it.
+
+Stop with `docker compose down`. Add `-v` to also delete the database.
 
 ### Option B: run locally
 
@@ -107,7 +125,7 @@ Then open http://localhost:5173 → **Stores** → add `allbirds.com`, `colourpo
 
 ## Environment variables
 
-All configuration comes from environment variables (see `backend/.env.example` and `frontend/.env.example`).
+All configuration comes from environment variables (see `backend/.env.example` and `frontend/.env.example`). With Docker, `docker-compose.yml` sets them, and the root `.env.example` lists the ones you can override (ports, database credentials, Shopify settings).
 
 | Variable | Default | Purpose |
 |---|---|---|

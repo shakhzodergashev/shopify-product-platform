@@ -27,7 +27,7 @@ Two-day plan, adapted from the project blueprint. One feature at a time: explain
 | 7 | Products API: search, filters, sorting, pagination + total; detail; price history | Done |
 | 8 | Dashboard endpoint | Done |
 | 9 | Frontend: stores, catalog (state in URL), product detail, dashboard | Built; waiting for a visual check in the browser |
-| 10 | Docker Compose, `.env.example`, README with architecture and screenshots | To do |
+| 10 | Docker Compose, `.env.example`, README with architecture and screenshots | Docker Compose tested (db + backend + frontend start with one command); README done; screenshots to do |
 
 **Day 1 (2026-12-18):** steps 0–6. **Day 2 (2026-12-19):** steps 7–10.
 

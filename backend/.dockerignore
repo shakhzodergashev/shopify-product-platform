@@ -1,0 +1,15 @@
+# Files Docker must NOT copy into the image.
+node_modules
+dist
+.env
+*.tsbuildinfo
+src/generated
+coverage
+
+# Local tool files
+.agents
+.claude
+.windsurf
+AGENTS.md
+CLAUDE.md
+skills-lock.json
