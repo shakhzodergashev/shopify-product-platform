@@ -6,5 +6,7 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.e2e-spec.ts'],
+    // e2e files share one real database: run them one after another, not in parallel.
+    fileParallelism: false,
   },
 });

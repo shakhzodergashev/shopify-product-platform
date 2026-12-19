@@ -21,9 +21,9 @@ Two-day plan, adapted from the project blueprint. One feature at a time: explain
 | 1 | Project setup: NestJS, Prisma, first migration, validation, error filter | Done |
 | 2 | Stores module: add (normalize domain, verify, metadata, no duplicates), list, delete | Done |
 | 3 | Shopify client: timeouts, 401/403/404/429/HTML errors, retry with backoff | Done |
-| 4 | Normalizer: Shopify JSON → internal model (one place) + unit tests | To do |
-| 5 | Import module: all pages, delay, batched upserts in transactions, ImportRun, store status | To do |
-| 6 | Price tracking: append-only history, write only on change + tests | To do |
+| 4 | Normalizer: Shopify JSON → internal model (one place) + unit tests | Done |
+| 5 | Import module: all pages, delay, batched upserts in transactions, ImportRun, store status | Done |
+| 6 | Price tracking: append-only history, write only on change + tests | Done |
 | 7 | Products API: search, filters, sorting, pagination + total; detail; price history | To do |
 | 8 | Dashboard endpoint | To do |
 | 9 | Frontend: stores, catalog (state in URL), product detail, dashboard | To do |
